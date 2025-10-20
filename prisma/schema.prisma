@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Price {
+  id            String   @id @default(uuid())
+  symbol        String
+  price         Float
+  volume        Float?
+  changePercent Float?
+  marketCap     Float?
+  timestamp     DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([symbol, timestamp])
+  @@map("prices")
+}
+
+model NewsArticle {
+  id              String   @id @default(uuid())
+  title           String
+  description     String?
+  content         String?
+  url             String   @unique
+  source          String
+  publishedAt     DateTime
+  symbols         String[]
+  sentimentScore  Float?
+  sentimentLabel  String?
+  createdAt       DateTime @default(now())
+
+  @@index([publishedAt])
+  @@index([symbols])
+  @@map("news_articles")
+}
+
+model Portfolio {
+  id        String   @id @default(uuid())
+  userId    String   @default("default_user")
+  symbol    String
+  quantity  Float
+  avgPrice  Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, symbol])
+  @@map("user_portfolio")
+}
+
+model Watchlist {
+  id        String   @id @default(uuid())
+  userId    String   @default("default_user")
+  symbol    String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, symbol])
+  @@map("watchlist")
+}
+
+model AgentRecommendation {
+  id                    String   @id @default(uuid())
+  symbol                String
+  action                String
+  confidence            Float
+  reasoning             String
+  riskLevel             String
+  timeframe             String
+  priceAtRecommendation Float
+  createdAt             DateTime @default(now())
+
+  @@index([symbol, createdAt])
+  @@map("agent_recommendations")
+}
